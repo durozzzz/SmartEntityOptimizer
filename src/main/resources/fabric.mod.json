@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "smartentityoptimizer",
+	"version": "${version}",
+	"name": "SmartEntityOptimizer",
+	"description": "Client-side visual entity update throttling for better FPS in entity-heavy areas.",
+	"authors": [
+		"SmartEntityOptimizer Contributors"
+	],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.smartentityoptimizer.SmartEntityOptimizerClient"
+		],
+		"modmenu": [
+			"com.smartentityoptimizer.compat.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		"smartentityoptimizer.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": ">=18.0.0-beta.1",
+		"cloth-config": ">=26.1.154"
+	}
+}
