@@ -13,15 +13,20 @@ import java.nio.file.Path;
 
 public final class SmartEntityOptimizerConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("smartentityoptimizer.json");
+	private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("entityframeboost.json");
+	private static final Path LEGACY_CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("smartentityoptimizer.json");
 	private static SmartEntityOptimizerConfig INSTANCE = defaults();
 
 	public boolean enabled = true;
-	public int targetFps = 60;
-	public OptimizationStrength optimizationStrength = OptimizationStrength.MEDIUM;
-	public double maxOptimizedDistance = 96.0D;
+	public int targetFps = 75;
+	public OptimizationStrength optimizationStrength = OptimizationStrength.HIGH;
+	public double maxOptimizedDistance = 128.0D;
 	public boolean ignorePlayers = true;
 	public boolean ignoreHostileMobs = true;
+	public boolean shaderFriendlyMode = true;
+	public boolean simplifyDistantEntityLayers = true;
+	public boolean reduceFarEntityShadows = true;
+	public boolean hideDistantLowPriorityNameTags = true;
 	public boolean debugOverlay = false;
 
 	private SmartEntityOptimizerConfig() {
@@ -32,17 +37,18 @@ public final class SmartEntityOptimizerConfig {
 	}
 
 	public static void load() {
-		if (!Files.exists(CONFIG_PATH)) {
+		Path pathToRead = Files.exists(CONFIG_PATH) ? CONFIG_PATH : LEGACY_CONFIG_PATH;
+		if (!Files.exists(pathToRead)) {
 			INSTANCE = defaults();
 			save();
 			return;
 		}
 
-		try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
+		try (Reader reader = Files.newBufferedReader(pathToRead)) {
 			SmartEntityOptimizerConfig loaded = GSON.fromJson(reader, SmartEntityOptimizerConfig.class);
 			INSTANCE = loaded == null ? defaults() : loaded.sanitized();
 		} catch (IOException | RuntimeException exception) {
-			SmartEntityOptimizer.LOGGER.warn("Failed to load SmartEntityOptimizer config, using defaults.", exception);
+			SmartEntityOptimizer.LOGGER.warn("Failed to load EntityFrameBoost config, using defaults.", exception);
 			INSTANCE = defaults();
 		}
 
@@ -56,7 +62,7 @@ public final class SmartEntityOptimizerConfig {
 				GSON.toJson(INSTANCE.sanitized(), writer);
 			}
 		} catch (IOException exception) {
-			SmartEntityOptimizer.LOGGER.warn("Failed to save SmartEntityOptimizer config.", exception);
+			SmartEntityOptimizer.LOGGER.warn("Failed to save EntityFrameBoost config.", exception);
 		}
 	}
 
@@ -68,6 +74,10 @@ public final class SmartEntityOptimizerConfig {
 		copy.maxOptimizedDistance = maxOptimizedDistance;
 		copy.ignorePlayers = ignorePlayers;
 		copy.ignoreHostileMobs = ignoreHostileMobs;
+		copy.shaderFriendlyMode = shaderFriendlyMode;
+		copy.simplifyDistantEntityLayers = simplifyDistantEntityLayers;
+		copy.reduceFarEntityShadows = reduceFarEntityShadows;
+		copy.hideDistantLowPriorityNameTags = hideDistantLowPriorityNameTags;
 		copy.debugOverlay = debugOverlay;
 		return copy;
 	}
@@ -79,6 +89,10 @@ public final class SmartEntityOptimizerConfig {
 		INSTANCE.maxOptimizedDistance = maxOptimizedDistance;
 		INSTANCE.ignorePlayers = ignorePlayers;
 		INSTANCE.ignoreHostileMobs = ignoreHostileMobs;
+		INSTANCE.shaderFriendlyMode = shaderFriendlyMode;
+		INSTANCE.simplifyDistantEntityLayers = simplifyDistantEntityLayers;
+		INSTANCE.reduceFarEntityShadows = reduceFarEntityShadows;
+		INSTANCE.hideDistantLowPriorityNameTags = hideDistantLowPriorityNameTags;
 		INSTANCE.debugOverlay = debugOverlay;
 		INSTANCE.sanitized();
 	}

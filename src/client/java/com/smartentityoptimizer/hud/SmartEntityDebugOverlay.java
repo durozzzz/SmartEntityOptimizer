@@ -35,10 +35,12 @@ public final class SmartEntityDebugOverlay {
 
 		Font font = minecraft.font;
 		String[] lines = {
-				"SmartEntityOptimizer",
+				SmartEntityOptimizer.DISPLAY_NAME,
 				"FPS: " + EntityOptimizationManager.currentFps(),
 				"Optimized entities: " + EntityOptimizationManager.optimizedEntitiesLastFrame(),
 				"Skipped animation updates: " + EntityOptimizationManager.skippedAnimationUpdatesLastFrame(),
+				"Simplified entities: " + EntityOptimizationManager.simplifiedEntitiesLastFrame(),
+				"Skipped layer passes: " + EntityOptimizationManager.skippedLayerPassesLastFrame(),
 				"Mode: " + EntityOptimizationManager.currentMode().displayName(),
 				"Nearby entities: " + EntityOptimizationManager.nearbyEntityCount()
 		};

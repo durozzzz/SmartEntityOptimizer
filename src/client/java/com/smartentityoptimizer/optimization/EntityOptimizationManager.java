@@ -20,11 +20,13 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class EntityOptimizationManager {
 	private static final Map<Entity, CachedRenderState> CACHED_STATES = new WeakHashMap<>();
+	private static final Map<EntityRenderState, RenderPlan> STATE_PLANS = new IdentityHashMap<>();
 	private static final int DENSITY_SCAN_INTERVAL = 10;
 
 	private static Minecraft minecraft;
@@ -36,8 +38,12 @@ public final class EntityOptimizationManager {
 	private static int nearbyEntityCount;
 	private static int optimizedEntitiesThisFrame;
 	private static int skippedAnimationUpdatesThisFrame;
+	private static int simplifiedEntitiesThisFrame;
+	private static int skippedLayerPassesThisFrame;
 	private static int lastOptimizedEntities;
 	private static int lastSkippedAnimationUpdates;
+	private static int lastSimplifiedEntities;
+	private static int lastSkippedLayerPasses;
 	private static OptimizationMode currentMode = OptimizationMode.OFF;
 	private static boolean initialized;
 
@@ -57,8 +63,12 @@ public final class EntityOptimizationManager {
 		frameIndex++;
 		lastOptimizedEntities = optimizedEntitiesThisFrame;
 		lastSkippedAnimationUpdates = skippedAnimationUpdatesThisFrame;
+		lastSimplifiedEntities = simplifiedEntitiesThisFrame;
+		lastSkippedLayerPasses = skippedLayerPassesThisFrame;
 		optimizedEntitiesThisFrame = 0;
 		skippedAnimationUpdatesThisFrame = 0;
+		simplifiedEntitiesThisFrame = 0;
+		skippedLayerPassesThisFrame = 0;
 
 		currentFps = minecraft == null ? 0 : minecraft.getFps();
 		updateAdaptiveBoost();
@@ -93,15 +103,31 @@ public final class EntityOptimizationManager {
 		}
 
 		refreshLightweightPosition(entity, cached.renderState, tickProgress);
+		applyVisualPlan(entity, cached.renderState, tickProgress, interval);
 		cached.lastUsedFrame = frameIndex;
 		skippedAnimationUpdatesThisFrame++;
 		return cached.renderState;
 	}
 
-	public static void cacheExtractedState(Entity entity, EntityRenderState renderState) {
+	public static void cacheExtractedState(Entity entity, EntityRenderState renderState, float tickProgress) {
 		if (entity == null || renderState == null || entity.isRemoved()) {
 			return;
 		}
+
+		if (!canOptimize(entity)) {
+			CACHED_STATES.remove(entity);
+			STATE_PLANS.remove(renderState);
+			return;
+		}
+
+		int interval = calculateUpdateInterval(entity, tickProgress);
+		if (interval <= 1) {
+			CACHED_STATES.remove(entity);
+			STATE_PLANS.remove(renderState);
+			return;
+		}
+
+		applyVisualPlan(entity, renderState, tickProgress, interval);
 
 		CachedRenderState cached = CACHED_STATES.computeIfAbsent(entity, ignored -> new CachedRenderState());
 		cached.renderState = renderState;
@@ -110,7 +136,19 @@ public final class EntityOptimizationManager {
 
 		if (frameIndex % 240 == 0) {
 			CACHED_STATES.entrySet().removeIf(entry -> entry.getKey().isRemoved() || frameIndex - entry.getValue().lastUsedFrame > 240);
+			STATE_PLANS.entrySet().removeIf(entry -> frameIndex - entry.getValue().lastUsedFrame > 240);
 		}
+	}
+
+	public static boolean shouldSkipLivingEntityLayers(EntityRenderState renderState) {
+		RenderPlan plan = STATE_PLANS.get(renderState);
+		if (plan == null || !plan.skipLivingLayers) {
+			return false;
+		}
+
+		plan.lastUsedFrame = frameIndex;
+		skippedLayerPassesThisFrame++;
+		return true;
 	}
 
 	public static int currentFps() {
@@ -123,6 +161,14 @@ public final class EntityOptimizationManager {
 
 	public static int skippedAnimationUpdatesLastFrame() {
 		return lastSkippedAnimationUpdates;
+	}
+
+	public static int simplifiedEntitiesLastFrame() {
+		return lastSimplifiedEntities;
+	}
+
+	public static int skippedLayerPassesLastFrame() {
+		return lastSkippedLayerPasses;
 	}
 
 	public static OptimizationMode currentMode() {
@@ -205,8 +251,8 @@ public final class EntityOptimizationManager {
 		return switch (strengthLevel) {
 			case 0 -> 6;
 			case 1 -> 10;
-			case 2 -> 16;
-			default -> 20;
+			case 2 -> 18;
+			default -> 24;
 		};
 	}
 
@@ -250,6 +296,67 @@ public final class EntityOptimizationManager {
 		}
 
 		return Math.max(0.0D, Math.min(100.0D, score));
+	}
+
+	private static void applyVisualPlan(Entity entity, EntityRenderState renderState, float tickProgress, int interval) {
+		RenderPlan plan = buildRenderPlan(entity, tickProgress, interval);
+		STATE_PLANS.put(renderState, plan);
+		plan.lastUsedFrame = frameIndex;
+
+		boolean simplified = false;
+		if (plan.stripShadows) {
+			renderState.shadowRadius = 0.0F;
+			renderState.shadowPieces.clear();
+			simplified = true;
+		}
+
+		if (plan.hideNameTags) {
+			renderState.nameTag = null;
+			renderState.scoreText = null;
+			renderState.nameTagAttachment = null;
+			simplified = true;
+		}
+
+		if (plan.suppressFireAnimation) {
+			renderState.displayFireAnimation = false;
+			simplified = true;
+		}
+
+		if (plan.skipLivingLayers) {
+			simplified = true;
+		}
+
+		if (simplified) {
+			simplifiedEntitiesThisFrame++;
+		}
+	}
+
+	private static RenderPlan buildRenderPlan(Entity entity, float tickProgress, int interval) {
+		SmartEntityOptimizerConfig config = SmartEntityOptimizerConfig.get();
+		Entity cameraEntity = minecraft.getCameraEntity() == null ? minecraft.player : minecraft.getCameraEntity();
+		double distance = Math.sqrt(entity.distanceToSqr(cameraEntity));
+		boolean lowPriorityType = entity instanceof ItemEntity
+				|| entity instanceof ArmorStand
+				|| entity instanceof Animal
+				|| entity instanceof AgeableMob
+				|| !(entity instanceof LivingEntity);
+
+		RenderPlan plan = new RenderPlan();
+		plan.interval = interval;
+		plan.stripShadows = config.reduceFarEntityShadows && interval >= 3 && distance >= 16.0D;
+		plan.hideNameTags = config.hideDistantLowPriorityNameTags && !(entity instanceof Player) && lowPriorityType && interval >= 8 && distance >= 32.0D;
+		plan.suppressFireAnimation = config.shaderFriendlyMode && lowPriorityType && interval >= 10 && distance >= 48.0D;
+		plan.skipLivingLayers = config.shaderFriendlyMode
+				&& config.simplifyDistantEntityLayers
+				&& entity instanceof LivingEntity
+				&& !(entity instanceof Player)
+				&& !(entity instanceof Enemy)
+				&& !(entity instanceof EnderDragon)
+				&& !(entity instanceof WitherBoss)
+				&& interval >= 6
+				&& distance >= 32.0D
+				&& facingDot(cameraEntity, entity, tickProgress) < 0.97D;
+		return plan;
 	}
 
 	private static double baseImportance(Entity entity) {
@@ -389,6 +496,15 @@ public final class EntityOptimizationManager {
 	private static final class CachedRenderState {
 		private EntityRenderState renderState;
 		private long lastUpdatedFrame;
+		private long lastUsedFrame;
+	}
+
+	private static final class RenderPlan {
+		private int interval;
+		private boolean stripShadows;
+		private boolean hideNameTags;
+		private boolean suppressFireAnimation;
+		private boolean skipLivingLayers;
 		private long lastUsedFrame;
 	}
 }

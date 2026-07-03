@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
 	@Inject(method = "extractLevel", at = @At("HEAD"))
-	private void smartentityoptimizer$beginWorldFrame(DeltaTracker deltaTracker, Camera camera, float tickProgress, CallbackInfo ci) {
+	private void entityframeboost$beginWorldFrame(DeltaTracker deltaTracker, Camera camera, float tickProgress, CallbackInfo ci) {
 		EntityOptimizationManager.beginWorldFrame(camera, tickProgress);
 	}
 }

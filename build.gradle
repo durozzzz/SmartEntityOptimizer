@@ -27,7 +27,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"smartentityoptimizer" {
+		"entityframeboost" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

@@ -1,11 +1,11 @@
 {
 	"schemaVersion": 1,
-	"id": "smartentityoptimizer",
+	"id": "entityframeboost",
 	"version": "${version}",
-	"name": "SmartEntityOptimizer",
-	"description": "Client-side visual entity update throttling for better FPS in entity-heavy areas.",
+	"name": "EntityFrameBoost",
+	"description": "Aggressive client-side entity render optimization for better FPS in crowded and shader-heavy scenes.",
 	"authors": [
-		"SmartEntityOptimizer Contributors"
+		"EntityFrameBoost Contributors"
 	],
 	"license": "MIT",
 	"environment": "client",
@@ -18,7 +18,7 @@
 		]
 	},
 	"mixins": [
-		"smartentityoptimizer.mixins.json"
+		"entityframeboost.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.19.3",
