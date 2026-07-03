@@ -26,7 +26,7 @@ public final class ModMenuIntegration implements ModMenuApi {
 			Object screen = createMethod.invoke(null, parent);
 			return screen instanceof Screen configScreen ? configScreen : parent;
 		} catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException | InvocationTargetException exception) {
-			SmartEntityOptimizer.LOGGER.warn("Unable to open EntityFrameBoost Cloth Config screen.", exception);
+			SmartEntityOptimizer.LOGGER.warn("Unable to open SmartEntityOptimizer Cloth Config screen.", exception);
 			return parent;
 		}
 	}

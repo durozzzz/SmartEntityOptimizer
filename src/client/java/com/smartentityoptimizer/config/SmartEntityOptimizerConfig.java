@@ -13,13 +13,12 @@ import java.nio.file.Path;
 
 public final class SmartEntityOptimizerConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("entityframeboost.json");
-	private static final Path LEGACY_CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("smartentityoptimizer.json");
+	private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("smartentityoptimizer.json");
+	private static final Path LEGACY_CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("entityframeboost.json");
 	private static SmartEntityOptimizerConfig INSTANCE = defaults();
 
 	public boolean enabled = true;
-	public int targetFps = 75;
-	public OptimizationStrength optimizationStrength = OptimizationStrength.HIGH;
+	public OptimizationStrength optimizationStrength = OptimizationStrength.TURBO;
 	public double maxOptimizedDistance = 128.0D;
 	public boolean ignorePlayers = true;
 	public boolean ignoreHostileMobs = true;
@@ -48,7 +47,7 @@ public final class SmartEntityOptimizerConfig {
 			SmartEntityOptimizerConfig loaded = GSON.fromJson(reader, SmartEntityOptimizerConfig.class);
 			INSTANCE = loaded == null ? defaults() : loaded.sanitized();
 		} catch (IOException | RuntimeException exception) {
-			SmartEntityOptimizer.LOGGER.warn("Failed to load EntityFrameBoost config, using defaults.", exception);
+			SmartEntityOptimizer.LOGGER.warn("Failed to load SmartEntityOptimizer config, using defaults.", exception);
 			INSTANCE = defaults();
 		}
 
@@ -62,14 +61,13 @@ public final class SmartEntityOptimizerConfig {
 				GSON.toJson(INSTANCE.sanitized(), writer);
 			}
 		} catch (IOException exception) {
-			SmartEntityOptimizer.LOGGER.warn("Failed to save EntityFrameBoost config.", exception);
+			SmartEntityOptimizer.LOGGER.warn("Failed to save SmartEntityOptimizer config.", exception);
 		}
 	}
 
 	public SmartEntityOptimizerConfig copy() {
 		SmartEntityOptimizerConfig copy = new SmartEntityOptimizerConfig();
 		copy.enabled = enabled;
-		copy.targetFps = targetFps;
 		copy.optimizationStrength = optimizationStrength;
 		copy.maxOptimizedDistance = maxOptimizedDistance;
 		copy.ignorePlayers = ignorePlayers;
@@ -84,7 +82,6 @@ public final class SmartEntityOptimizerConfig {
 
 	public void applyToLiveConfig() {
 		INSTANCE.enabled = enabled;
-		INSTANCE.targetFps = targetFps;
 		INSTANCE.optimizationStrength = optimizationStrength;
 		INSTANCE.maxOptimizedDistance = maxOptimizedDistance;
 		INSTANCE.ignorePlayers = ignorePlayers;
@@ -98,10 +95,9 @@ public final class SmartEntityOptimizerConfig {
 	}
 
 	private SmartEntityOptimizerConfig sanitized() {
-		targetFps = clamp(targetFps, 20, 240);
 		maxOptimizedDistance = Math.max(16.0D, Math.min(256.0D, maxOptimizedDistance));
 		if (optimizationStrength == null) {
-			optimizationStrength = OptimizationStrength.MEDIUM;
+			optimizationStrength = OptimizationStrength.TURBO;
 		}
 		return this;
 	}
@@ -110,7 +106,4 @@ public final class SmartEntityOptimizerConfig {
 		return new SmartEntityOptimizerConfig();
 	}
 
-	private static int clamp(int value, int min, int max) {
-		return Math.max(min, Math.min(max, value));
-	}
 }

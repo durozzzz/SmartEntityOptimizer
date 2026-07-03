@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
 	@Inject(method = "shouldRenderLayers", at = @At("HEAD"), cancellable = true)
-	private void entityframeboost$skipLowPriorityLayers(LivingEntityRenderState renderState, CallbackInfoReturnable<Boolean> cir) {
+	private void smartentityoptimizer$skipLowPriorityLayers(LivingEntityRenderState renderState, CallbackInfoReturnable<Boolean> cir) {
 		if (EntityOptimizationManager.shouldSkipLivingEntityLayers(renderState)) {
 			cir.setReturnValue(false);
 		}

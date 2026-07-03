@@ -32,9 +32,6 @@ public final class EntityOptimizationManager {
 	private static Minecraft minecraft;
 	private static long frameIndex;
 	private static int currentFps;
-	private static int adaptiveBoost;
-	private static int belowTargetFrames;
-	private static int aboveTargetFrames;
 	private static int nearbyEntityCount;
 	private static int optimizedEntitiesThisFrame;
 	private static int skippedAnimationUpdatesThisFrame;
@@ -71,7 +68,6 @@ public final class EntityOptimizationManager {
 		skippedLayerPassesThisFrame = 0;
 
 		currentFps = minecraft == null ? 0 : minecraft.getFps();
-		updateAdaptiveBoost();
 
 		if (!SmartEntityOptimizerConfig.get().enabled) {
 			currentMode = OptimizationMode.OFF;
@@ -426,43 +422,10 @@ public final class EntityOptimizationManager {
 		}
 	}
 
-	private static void updateAdaptiveBoost() {
-		SmartEntityOptimizerConfig config = SmartEntityOptimizerConfig.get();
-		if (!config.enabled || currentFps <= 0) {
-			adaptiveBoost = 0;
-			return;
-		}
-
-		int targetFps = Math.max(20, config.targetFps);
-		if (currentFps < targetFps * 0.70D) {
-			belowTargetFrames += 2;
-			aboveTargetFrames = 0;
-		} else if (currentFps < targetFps) {
-			belowTargetFrames++;
-			aboveTargetFrames = 0;
-		} else if (currentFps > targetFps + 8) {
-			aboveTargetFrames++;
-			belowTargetFrames = 0;
-		} else {
-			belowTargetFrames = 0;
-			aboveTargetFrames = 0;
-		}
-
-		if (belowTargetFrames >= 6) {
-			adaptiveBoost = Math.min(2, adaptiveBoost + 1);
-			belowTargetFrames = 0;
-		}
-
-		if (aboveTargetFrames >= 80) {
-			adaptiveBoost = Math.max(0, adaptiveBoost - 1);
-			aboveTargetFrames = 0;
-		}
-	}
-
 	private static int effectiveStrengthLevel() {
 		OptimizationStrength configured = SmartEntityOptimizerConfig.get().optimizationStrength;
-		int densityBoost = nearbyEntityCount > 180 ? 1 : 0;
-		return Math.min(3, configured.level() + adaptiveBoost + densityBoost);
+		int densityBoost = nearbyEntityCount > 70 ? 1 : 0;
+		return Math.min(3, configured.level() + densityBoost);
 	}
 
 	private static OptimizationMode modeForLevel(int level) {
@@ -470,7 +433,7 @@ public final class EntityOptimizationManager {
 			case 0 -> OptimizationMode.LOW;
 			case 1 -> OptimizationMode.MEDIUM;
 			case 2 -> OptimizationMode.HIGH;
-			default -> OptimizationMode.EMERGENCY;
+			default -> OptimizationMode.TURBO;
 		};
 	}
 

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
 	@Inject(method = "extractEntity", at = @At("HEAD"), cancellable = true)
-	private <E extends Entity> void entityframeboost$useCachedRenderState(E entity, float tickProgress, CallbackInfoReturnable<EntityRenderState> cir) {
+	private <E extends Entity> void smartentityoptimizer$useCachedRenderState(E entity, float tickProgress, CallbackInfoReturnable<EntityRenderState> cir) {
 		EntityRenderState cachedState = EntityOptimizationManager.getCachedStateIfSkipping(entity, tickProgress);
 		if (cachedState != null) {
 			cir.setReturnValue(cachedState);
@@ -20,7 +20,7 @@ public abstract class EntityRenderDispatcherMixin {
 	}
 
 	@Inject(method = "extractEntity", at = @At("RETURN"))
-	private <E extends Entity> void entityframeboost$cacheRenderState(E entity, float tickProgress, CallbackInfoReturnable<EntityRenderState> cir) {
+	private <E extends Entity> void smartentityoptimizer$cacheRenderState(E entity, float tickProgress, CallbackInfoReturnable<EntityRenderState> cir) {
 		EntityOptimizationManager.cacheExtractedState(entity, cir.getReturnValue(), tickProgress);
 	}
 }

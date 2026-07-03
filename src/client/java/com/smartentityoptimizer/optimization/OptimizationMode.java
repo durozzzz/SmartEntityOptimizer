@@ -5,7 +5,7 @@ public enum OptimizationMode {
 	LOW("Low"),
 	MEDIUM("Medium"),
 	HIGH("High"),
-	EMERGENCY("Emergency");
+	TURBO("Turbo");
 
 	private final String displayName;
 

@@ -1,15 +1,23 @@
 # Changelog
 
+## 2.1.0
+
+- Restored the public mod name, mod id, artifact name, config path, and GitHub-facing docs to SmartEntityOptimizer.
+- Removed the target FPS config option.
+- Changed the optimizer to performance-first mode instead of threshold-based target FPS adaptation.
+- Kept the stronger shader-friendly optimizations from 2.0.0.
+- Made TURBO the default optimization strength.
+
 ## 2.0.0
 
-- Renamed the public mod to EntityFrameBoost.
+- Short-lived renamed build; superseded by 2.1.0 to keep the SmartEntityOptimizer name.
 - Increased default target FPS to 75, default strength to HIGH, and default optimization range to 128 blocks.
 - Added TURBO optimization strength.
 - Added shader-friendly visual simplifications for low-priority distant entities.
 - Added far entity shadow reduction, distant low-priority name tag hiding, and far low-priority fire billboard suppression.
 - Added living-entity layer skipping for safe distant low-priority entities.
 - Expanded the debug overlay with simplified entity and skipped layer pass counters.
-- Changed the config file to `entityframeboost.json` with legacy `smartentityoptimizer.json` migration.
+- Changed the config path temporarily; superseded by 2.1.0.
 
 ## 1.0.0
 

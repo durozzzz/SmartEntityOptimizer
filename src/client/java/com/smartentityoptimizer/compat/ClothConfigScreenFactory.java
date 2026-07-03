@@ -16,7 +16,7 @@ public final class ClothConfigScreenFactory {
 		SmartEntityOptimizerConfig draft = SmartEntityOptimizerConfig.get().copy();
 		ConfigBuilder builder = ConfigBuilder.create()
 				.setParentScreen(parent)
-				.setTitle(Component.literal("EntityFrameBoost"));
+				.setTitle(Component.literal("SmartEntityOptimizer"));
 
 		builder.setSavingRunnable(() -> {
 			draft.applyToLiveConfig();
@@ -32,17 +32,10 @@ public final class ClothConfigScreenFactory {
 				.setSaveConsumer(value -> draft.enabled = value)
 				.build());
 
-		general.addEntry(entries.startIntSlider(Component.literal("Target FPS"), draft.targetFps, 20, 240)
-				.setDefaultValue(75)
-				.setTextGetter(value -> Component.literal(value + " FPS"))
-				.setTooltip(Component.literal("Adaptive mode becomes more aggressive when FPS falls below this target."))
-				.setSaveConsumer(value -> draft.targetFps = value)
-				.build());
-
 		general.addEntry(entries.startEnumSelector(Component.literal("Optimization Strength"), OptimizationStrength.class, draft.optimizationStrength)
-				.setDefaultValue(OptimizationStrength.HIGH)
+				.setDefaultValue(OptimizationStrength.TURBO)
 				.setEnumNameProvider(value -> Component.literal(((OptimizationStrength) value).displayName()))
-				.setTooltip(Component.literal("Higher strengths update low-priority entity visuals less often."))
+				.setTooltip(Component.literal("Higher strengths update low-priority entity visuals less often. TURBO is the performance-first default."))
 				.setSaveConsumer(value -> draft.optimizationStrength = value)
 				.build());
 

@@ -1,20 +1,20 @@
-# EntityFrameBoost
+# SmartEntityOptimizer
 
-EntityFrameBoost is an aggressive client-side Fabric performance mod for Minecraft 26.1.2. It targets entity-heavy and shader-heavy scenes by reducing visual entity update work and trimming low-value entity render detail without changing server-side behavior.
+SmartEntityOptimizer is an aggressive client-side Fabric performance mod for Minecraft 26.1.2. It targets entity-heavy and shader-heavy scenes by reducing visual entity update work and trimming low-value entity render detail without changing server-side behavior.
 
 It does not change entity AI, movement, hitboxes, attacks, damage, collision, inventory, or interactions.
 
-No mod can guarantee higher FPS on every PC, shader pack, world, and mod stack. EntityFrameBoost is designed to improve the cases where entity rendering is the bottleneck: mob farms, villages, armor stand displays, dropped item piles, passive mob crowds, and crowded servers.
+No mod can guarantee higher FPS on every PC, shader pack, world, and mod stack. SmartEntityOptimizer is designed to improve the cases where entity rendering is the bottleneck: mob farms, villages, armor stand displays, dropped item piles, passive mob crowds, and crowded servers.
 
 ## What It Does
 
-- Scores rendered entities by distance, view direction, crosshair proximity, type importance, local entity density, and current FPS.
+- Scores rendered entities by distance, view direction, crosshair proximity, type importance, and local entity density.
 - Keeps nearby threats, players, projectiles, bosses, and crosshair-focused entities smooth.
+- Runs in performance-first mode by default instead of chasing a configurable target FPS.
 - Updates lower-priority visual render states less often:
   - medium priority: roughly every 2-4 frames
   - low priority: roughly every 4-8 frames
-  - very low priority: roughly every 10-24 frames depending on strength and FPS pressure
-- Uses adaptive mode to become stronger when FPS is below the configured target and relax when FPS is stable above target.
+  - very low priority: roughly every 10-24 frames depending on strength and entity density
 - Adds shader-friendly simplifications for low-priority far entities:
   - reduces tiny far entity shadow draws
   - skips expensive distant living-entity layers when safe
@@ -24,18 +24,17 @@ No mod can guarantee higher FPS on every PC, shader pack, world, and mod stack. 
 
 ## Compatibility
 
-EntityFrameBoost is designed to work alongside Sodium, Lithium, FerriteCore, ImmediatelyFast, ModernFix, Iris, and Entity Culling.
+SmartEntityOptimizer is designed to work alongside Sodium, Lithium, FerriteCore, ImmediatelyFast, ModernFix, Iris, and Entity Culling.
 
-It does not perform occlusion culling. If Entity Culling is installed, that mod should continue to handle hidden entities while EntityFrameBoost focuses on reducing visual update frequency and low-value render detail for visible entities.
+It does not perform occlusion culling. If Entity Culling is installed, that mod should continue to handle hidden entities while SmartEntityOptimizer focuses on reducing visual update frequency and low-value render detail for visible entities.
 
 ## Config
 
-The config file is created at `config/entityframeboost.json`. If an older `config/smartentityoptimizer.json` exists, EntityFrameBoost can migrate from it and save the new config file.
+The config file is created at `config/smartentityoptimizer.json`. If a short-lived 2.0.0 config exists, SmartEntityOptimizer can migrate from it and save the restored config file.
 
 Options:
 
 - `enabled`
-- `targetFps`
 - `optimizationStrength`: `LOW`, `MEDIUM`, `HIGH`, or `TURBO`
 - `maxOptimizedDistance`
 - `ignorePlayers`

@@ -17,16 +17,15 @@ public final class SmartEntityOptimizerClient implements ClientModInitializer {
 		SmartEntityDebugOverlay.register();
 
 		if (FabricLoader.getInstance().isModLoaded("entityculling")) {
-			SmartEntityOptimizer.LOGGER.info("Entity Culling detected; EntityFrameBoost will leave occlusion decisions to Entity Culling.");
+			SmartEntityOptimizer.LOGGER.info("Entity Culling detected; SmartEntityOptimizer will leave occlusion decisions to Entity Culling.");
 		}
 
 		if (FabricLoader.getInstance().isModLoaded("iris")) {
-			SmartEntityOptimizer.LOGGER.info("Iris detected; EntityFrameBoost shader-friendly entity simplifications are available.");
+			SmartEntityOptimizer.LOGGER.info("Iris detected; SmartEntityOptimizer shader-friendly entity simplifications are available.");
 		}
 
-		SmartEntityOptimizer.LOGGER.info("{} initialized with {} strength targeting {} FPS.",
+		SmartEntityOptimizer.LOGGER.info("{} initialized in performance-first mode with {} strength.",
 				SmartEntityOptimizer.DISPLAY_NAME,
-				SmartEntityOptimizerConfig.get().optimizationStrength,
-				SmartEntityOptimizerConfig.get().targetFps);
+				SmartEntityOptimizerConfig.get().optimizationStrength);
 	}
 }
