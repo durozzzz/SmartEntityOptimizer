@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1
+
+- Fixed the Minecraft 1.21.11 startup crash by packaging the client mixin refmap required to translate legacy renderer and HUD method names at runtime.
+
 ## 2.3.0
 
 - Added dedicated Fabric jars for Minecraft 1.21.11 and 26.2 alongside the default 26.1.2 build.

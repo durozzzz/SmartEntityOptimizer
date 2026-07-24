@@ -51,6 +51,12 @@ repositories {
 loom {
 	splitEnvironmentSourceSets()
 
+	if (legacyHudApi) {
+		mixin {
+			defaultRefmapName = "smartentityoptimizer.refmap.json"
+		}
+	}
+
 	mods {
 		"smartentityoptimizer" {
 			sourceSet sourceSets.main

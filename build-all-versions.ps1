@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $releaseDirectory = Join-Path $projectRoot "releases"
-$version = "2.3.0"
+$version = "2.3.1"
 
 Set-Location $projectRoot
 New-Item -ItemType Directory -Force -Path $releaseDirectory | Out-Null

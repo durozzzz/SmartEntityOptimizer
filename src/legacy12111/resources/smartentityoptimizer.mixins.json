@@ -1,6 +1,7 @@
 {
 	"required": true,
 	"package": "com.smartentityoptimizer.mixin",
+	"refmap": "client-smartentityoptimizer.refmap.json",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"client": [
 		"EntityRenderDispatcherMixin",
