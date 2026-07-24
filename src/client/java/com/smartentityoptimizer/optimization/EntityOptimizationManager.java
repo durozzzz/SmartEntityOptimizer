@@ -7,12 +7,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -37,10 +40,12 @@ public final class EntityOptimizationManager {
 	private static int skippedAnimationUpdatesThisFrame;
 	private static int simplifiedEntitiesThisFrame;
 	private static int skippedLayerPassesThisFrame;
+	private static int skippedShadowExtractionsThisFrame;
 	private static int lastOptimizedEntities;
 	private static int lastSkippedAnimationUpdates;
 	private static int lastSimplifiedEntities;
 	private static int lastSkippedLayerPasses;
+	private static int lastSkippedShadowExtractions;
 	private static OptimizationMode currentMode = OptimizationMode.OFF;
 	private static boolean initialized;
 
@@ -62,10 +67,12 @@ public final class EntityOptimizationManager {
 		lastSkippedAnimationUpdates = skippedAnimationUpdatesThisFrame;
 		lastSimplifiedEntities = simplifiedEntitiesThisFrame;
 		lastSkippedLayerPasses = skippedLayerPassesThisFrame;
+		lastSkippedShadowExtractions = skippedShadowExtractionsThisFrame;
 		optimizedEntitiesThisFrame = 0;
 		skippedAnimationUpdatesThisFrame = 0;
 		simplifiedEntitiesThisFrame = 0;
 		skippedLayerPassesThisFrame = 0;
+		skippedShadowExtractionsThisFrame = 0;
 
 		currentFps = minecraft == null ? 0 : minecraft.getFps();
 
@@ -86,23 +93,50 @@ public final class EntityOptimizationManager {
 			return null;
 		}
 
-		int interval = calculateUpdateInterval(entity, tickProgress);
-		if (interval <= 1) {
+		CachedRenderState cached = frameDecisionFor(entity, tickProgress);
+		if (cached.interval <= 1) {
 			return null;
 		}
 
 		optimizedEntitiesThisFrame++;
 
-		CachedRenderState cached = CACHED_STATES.get(entity);
-		if (cached == null || cached.renderState == null || frameIndex - cached.lastUpdatedFrame >= interval) {
+		if (cached.renderState == null || frameIndex - cached.lastUpdatedFrame >= cached.interval) {
 			return null;
 		}
 
 		refreshLightweightPosition(entity, cached.renderState, tickProgress);
-		applyVisualPlan(entity, cached.renderState, tickProgress, interval);
+		applyVisualPlan(cached.renderState, cached.renderPlan);
 		cached.lastUsedFrame = frameIndex;
 		skippedAnimationUpdatesThisFrame++;
 		return cached.renderState;
+	}
+
+	/**
+	 * Runs before vanilla finalizes a newly extracted state. This lets the shadow mixin
+	 * avoid the costly shadow-block scan instead of merely discarding its result later.
+	 */
+	public static void prepareExtractedState(Entity entity, EntityRenderState renderState) {
+		if (entity == null || renderState == null || entity.isRemoved() || !canOptimize(entity)) {
+			return;
+		}
+
+		CachedRenderState cached = CACHED_STATES.get(entity);
+		if (cached == null || cached.decisionFrame != frameIndex || cached.interval <= 1) {
+			return;
+		}
+
+		associateRenderPlan(renderState, cached.renderPlan);
+	}
+
+	public static boolean shouldSkipShadowExtraction(EntityRenderState renderState) {
+		RenderPlan plan = STATE_PLANS.get(renderState);
+		if (plan == null || !plan.stripShadows) {
+			return false;
+		}
+
+		plan.lastUsedFrame = frameIndex;
+		skippedShadowExtractionsThisFrame++;
+		return true;
 	}
 
 	public static void cacheExtractedState(Entity entity, EntityRenderState renderState, float tickProgress) {
@@ -116,16 +150,14 @@ public final class EntityOptimizationManager {
 			return;
 		}
 
-		int interval = calculateUpdateInterval(entity, tickProgress);
-		if (interval <= 1) {
+		CachedRenderState cached = frameDecisionFor(entity, tickProgress);
+		if (cached.interval <= 1) {
 			CACHED_STATES.remove(entity);
 			STATE_PLANS.remove(renderState);
 			return;
 		}
 
-		applyVisualPlan(entity, renderState, tickProgress, interval);
-
-		CachedRenderState cached = CACHED_STATES.computeIfAbsent(entity, ignored -> new CachedRenderState());
+		applyVisualPlan(renderState, cached.renderPlan);
 		cached.renderState = renderState;
 		cached.lastUpdatedFrame = frameIndex;
 		cached.lastUsedFrame = frameIndex;
@@ -167,6 +199,10 @@ public final class EntityOptimizationManager {
 		return lastSkippedLayerPasses;
 	}
 
+	public static int skippedShadowExtractionsLastFrame() {
+		return lastSkippedShadowExtractions;
+	}
+
 	public static OptimizationMode currentMode() {
 		return currentMode;
 	}
@@ -206,7 +242,13 @@ public final class EntityOptimizationManager {
 			return true;
 		}
 
-		return entity instanceof Projectile || entity instanceof EnderDragon || entity instanceof WitherBoss || isCrosshairEntity(entity);
+		return entity instanceof Projectile
+				|| entity instanceof PrimedTnt
+				|| entity instanceof LightningBolt
+				|| entity instanceof EndCrystal
+				|| entity instanceof EnderDragon
+				|| entity instanceof WitherBoss
+				|| isCrosshairEntity(entity);
 	}
 
 	private static int calculateUpdateInterval(Entity entity, float tickProgress) {
@@ -258,7 +300,7 @@ public final class EntityOptimizationManager {
 		double distanceSq = entity.distanceToSqr(cameraEntity);
 		double distance = Math.sqrt(distanceSq);
 
-		if (distance <= 6.0D || isCrosshairEntity(entity)) {
+		if (distance <= 6.0D) {
 			return 100.0D;
 		}
 
@@ -294,10 +336,12 @@ public final class EntityOptimizationManager {
 		return Math.max(0.0D, Math.min(100.0D, score));
 	}
 
-	private static void applyVisualPlan(Entity entity, EntityRenderState renderState, float tickProgress, int interval) {
-		RenderPlan plan = buildRenderPlan(entity, tickProgress, interval);
-		STATE_PLANS.put(renderState, plan);
-		plan.lastUsedFrame = frameIndex;
+	private static void applyVisualPlan(EntityRenderState renderState, RenderPlan plan) {
+		if (plan == null) {
+			return;
+		}
+
+		associateRenderPlan(renderState, plan);
 
 		boolean simplified = false;
 		if (plan.stripShadows) {
@@ -325,6 +369,25 @@ public final class EntityOptimizationManager {
 		if (simplified) {
 			simplifiedEntitiesThisFrame++;
 		}
+	}
+
+	private static void associateRenderPlan(EntityRenderState renderState, RenderPlan plan) {
+		if (plan == null) {
+			return;
+		}
+
+		STATE_PLANS.put(renderState, plan);
+		plan.lastUsedFrame = frameIndex;
+	}
+
+	private static CachedRenderState frameDecisionFor(Entity entity, float tickProgress) {
+		CachedRenderState cached = CACHED_STATES.computeIfAbsent(entity, ignored -> new CachedRenderState());
+		if (cached.decisionFrame != frameIndex) {
+			cached.interval = calculateUpdateInterval(entity, tickProgress);
+			cached.renderPlan = cached.interval <= 1 ? null : buildRenderPlan(entity, tickProgress, cached.interval);
+			cached.decisionFrame = frameIndex;
+		}
+		return cached;
 	}
 
 	private static RenderPlan buildRenderPlan(Entity entity, float tickProgress, int interval) {
@@ -458,6 +521,9 @@ public final class EntityOptimizationManager {
 
 	private static final class CachedRenderState {
 		private EntityRenderState renderState;
+		private RenderPlan renderPlan;
+		private long decisionFrame = Long.MIN_VALUE;
+		private int interval;
 		private long lastUpdatedFrame;
 		private long lastUsedFrame;
 	}

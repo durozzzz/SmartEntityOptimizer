@@ -19,7 +19,7 @@ public final class SmartEntityOptimizerConfig {
 
 	public boolean enabled = true;
 	public OptimizationStrength optimizationStrength = OptimizationStrength.TURBO;
-	public double maxOptimizedDistance = 128.0D;
+	public double maxOptimizedDistance = 256.0D;
 	public boolean ignorePlayers = true;
 	public boolean ignoreHostileMobs = true;
 	public boolean shaderFriendlyMode = true;

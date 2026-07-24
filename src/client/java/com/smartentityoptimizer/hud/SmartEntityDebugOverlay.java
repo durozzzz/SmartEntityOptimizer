@@ -41,6 +41,7 @@ public final class SmartEntityDebugOverlay {
 				"Skipped animation updates: " + EntityOptimizationManager.skippedAnimationUpdatesLastFrame(),
 				"Simplified entities: " + EntityOptimizationManager.simplifiedEntitiesLastFrame(),
 				"Skipped layer passes: " + EntityOptimizationManager.skippedLayerPassesLastFrame(),
+				"Skipped shadow scans: " + EntityOptimizationManager.skippedShadowExtractionsLastFrame(),
 				"Mode: " + EntityOptimizationManager.currentMode().displayName(),
 				"Nearby entities: " + EntityOptimizationManager.nearbyEntityCount()
 		};

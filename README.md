@@ -16,11 +16,11 @@ No mod can guarantee higher FPS on every PC, shader pack, world, and mod stack. 
   - low priority: roughly every 4-8 frames
   - very low priority: roughly every 10-24 frames depending on strength and entity density
 - Adds shader-friendly simplifications for low-priority far entities:
-  - reduces tiny far entity shadow draws
+  - avoids vanilla's shadow-block scan and its draw work for eligible entities
   - skips expensive distant living-entity layers when safe
   - hides distant low-priority name tags
   - suppresses far low-priority fire billboards
-- Draws an optional debug overlay with FPS, optimized entities, skipped animation updates, simplified entities, skipped layer passes, current mode, and nearby entity count.
+- Draws an optional debug overlay with FPS, optimized entities, skipped animation updates, skipped shadow scans, simplified entities, skipped layer passes, current mode, and nearby entity count.
 
 ## Compatibility
 
@@ -46,6 +46,8 @@ Options:
 - `debugOverlay`
 
 Mod Menu and Cloth Config are supported when installed. Without them, the JSON config still works.
+
+The performance-first defaults use `TURBO` strength and a 256-block optimization range. Important and crosshair-focused entities remain protected.
 
 ## Client-Side Only
 

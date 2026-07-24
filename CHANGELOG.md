@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0
+
+- Avoided vanilla's expensive shadow-block scan for eligible far, low-priority entity states instead of only removing the finished shadow draw.
+- Cached each entity's priority decision per frame to remove duplicate scoring work during full render-state extraction.
+- Protected primed TNT, lightning bolts, and end crystals from visual throttling.
+- Raised the performance-first default optimization range to 256 blocks.
+- Added the skipped-shadow-scan counter to the debug overlay.
+
 ## 2.1.0
 
 - Restored the public mod name, mod id, artifact name, config path, and GitHub-facing docs to SmartEntityOptimizer.

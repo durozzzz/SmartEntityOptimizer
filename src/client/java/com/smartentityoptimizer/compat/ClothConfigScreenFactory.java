@@ -40,7 +40,7 @@ public final class ClothConfigScreenFactory {
 				.build());
 
 		general.addEntry(entries.startDoubleField(Component.literal("Max Optimized Distance"), draft.maxOptimizedDistance)
-				.setDefaultValue(128.0D)
+				.setDefaultValue(256.0D)
 				.setMin(16.0D)
 				.setMax(256.0D)
 				.setTooltip(Component.literal("Entities beyond this distance are left alone to avoid surprising distant visual jumps."))
