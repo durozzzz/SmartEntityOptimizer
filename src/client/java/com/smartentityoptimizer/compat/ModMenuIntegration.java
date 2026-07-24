@@ -12,11 +12,20 @@ import java.lang.reflect.Method;
 public final class ModMenuIntegration implements ModMenuApi {
 	@Override
 	public ConfigScreenFactory<?> getModConfigScreenFactory() {
-		if (!FabricLoader.getInstance().isModLoaded("cloth-config")) {
+		if (!FabricLoader.getInstance().isModLoaded("cloth-config") || !hasClothConfigScreen()) {
 			return parent -> parent;
 		}
 
 		return ModMenuIntegration::createClothConfigScreen;
+	}
+
+	private static boolean hasClothConfigScreen() {
+		try {
+			Class.forName("com.smartentityoptimizer.compat.ClothConfigScreenFactory", false, ModMenuIntegration.class.getClassLoader());
+			return true;
+		} catch (ClassNotFoundException exception) {
+			return false;
+		}
 	}
 
 	private static Screen createClothConfigScreen(Screen parent) {

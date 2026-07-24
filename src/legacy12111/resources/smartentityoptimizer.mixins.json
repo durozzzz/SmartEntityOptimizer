@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "com.smartentityoptimizer.mixin",
+	"compatibilityLevel": "JAVA_${java_version}",
+	"client": [
+		"EntityRenderDispatcherMixin",
+		"EntityRendererMixin",
+		"LevelRendererMixin",
+		"LivingEntityRendererMixin",
+		"GuiMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

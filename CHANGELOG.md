@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0
+
+- Added dedicated Fabric jars for Minecraft 1.21.11 and 26.2 alongside the default 26.1.2 build.
+- Added version-specific renderer and debug-overlay adapters for 1.21.11.
+- Added the Minecraft 26.2 renderer adapter for its extracted camera render state.
+- Added `build-all-versions.ps1` to build and collect all supported jars reproducibly.
+- Kept Mod Menu and Cloth Config support on the 26.x builds, with a safe JSON-config fallback on 1.21.11.
+
 ## 2.2.0
 
 - Avoided vanilla's expensive shadow-block scan for eligible far, low-priority entity states instead of only removing the finished shadow draw.

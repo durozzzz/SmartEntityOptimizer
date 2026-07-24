@@ -1,11 +1,36 @@
+buildscript {
+	repositories {
+		maven {
+			name = "Fabric"
+			url = "https://maven.fabricmc.net/"
+		}
+		mavenCentral()
+	}
+
+	dependencies {
+		classpath "net.fabricmc:fabric-loom:${project.findProperty("loom_version") ?: "1.17.13"}"
+	}
+}
+
 plugins {
 	id "java"
-	id "net.fabricmc.fabric-loom" version "${loom_version}"
 	id "maven-publish"
 }
 
-version = project.mod_version
+apply plugin: "fabric-loom"
+
+version = "${project.mod_version}+mc${project.minecraft_version}"
 group = project.maven_group
+
+def targetJavaVersion = project.java_version.toInteger()
+def mappingMode = providers.gradleProperty("mapping_mode").getOrElse("identity")
+def fabricApiEnabled = providers.gradleProperty("fabric_api_enabled").map { it.toBoolean() }.getOrElse(true)
+def fabricApiCompileOnly = providers.gradleProperty("fabric_api_compile_only").map { it.toBoolean() }.getOrElse(false)
+def modMenuEnabled = providers.gradleProperty("modmenu_enabled").map { it.toBoolean() }.getOrElse(true)
+def clothConfigEnabled = providers.gradleProperty("cloth_config_enabled").map { it.toBoolean() }.getOrElse(true)
+def legacyHudApi = providers.gradleProperty("legacy_hud_api").map { it.toBoolean() }.getOrElse(false)
+def modern262RendererApi = providers.gradleProperty("modern_262_renderer_api").map { it.toBoolean() }.getOrElse(false)
+def includeSourcesJar = providers.gradleProperty("include_sources_jar").map { it.toBoolean() }.getOrElse(true)
 
 base {
 	archivesName = project.archives_base_name
@@ -34,32 +59,94 @@ loom {
 	}
 }
 
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+if (!clothConfigEnabled) {
+	sourceSets.client.java.exclude("com/smartentityoptimizer/compat/ClothConfigScreenFactory.java")
+}
 
-	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
-	compileOnly "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+if (legacyHudApi) {
+	sourceSets.client.java.exclude { element ->
+		element.file.toPath().normalize().toString().replace('\\', '/').endsWith("/src/client/java/com/smartentityoptimizer/hud/SmartEntityDebugOverlay.java")
+	}
+	sourceSets.client.java.exclude { element ->
+		element.file.toPath().normalize().toString().replace('\\', '/').endsWith("/src/client/java/com/smartentityoptimizer/mixin/LevelRendererMixin.java")
+	}
+	sourceSets.client.java.srcDir("src/legacy12111/java")
+}
+
+if (modern262RendererApi) {
+	sourceSets.client.java.exclude { element ->
+		element.file.toPath().normalize().toString().replace('\\', '/').endsWith("/src/client/java/com/smartentityoptimizer/mixin/LevelRendererMixin.java")
+	}
+	sourceSets.client.java.srcDir("src/mc262/java")
+}
+
+if (!modMenuEnabled) {
+	sourceSets.client.java.exclude { element ->
+		element.file.toPath().normalize().toString().replace('\\', '/').endsWith("/src/client/java/com/smartentityoptimizer/compat/ModMenuIntegration.java")
+	}
+	if (legacyHudApi) {
+		sourceSets.main.resources.setSrcDirs(["src/legacy12111/resources"])
+	}
+}
+
+dependencies {
+	if (mappingMode == "official") {
+		mappings loom.officialMojangMappings()
+	} else if (mappingMode == "identity") {
+		// Minecraft 26.x ships readable runtime names and Fabric publishes its identity mapping as 0.0.0.
+		mappings "net.fabricmc:intermediary:0.0.0:v2"
+	} else {
+		throw new GradleException("Unknown mapping_mode '${mappingMode}'. Use 'official' or 'identity'.")
+	}
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	if (fabricApiEnabled) {
+		if (fabricApiCompileOnly) {
+			compileOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+		} else {
+			modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+		}
+	}
+
+	if (modMenuEnabled) {
+		compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	}
+	if (clothConfigEnabled) {
+		compileOnly "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+	}
 }
 
 processResources {
-	inputs.property "version", project.version
+	inputs.properties([
+		"java_version": project.java_version,
+		"minecraft_version": project.minecraft_version,
+		"version": project.version
+	])
 
 	filesMatching("fabric.mod.json") {
-		expand "version": project.version
+		expand(
+				"java_version": project.java_version,
+				"minecraft_version": project.minecraft_version,
+				"version": project.version
+		)
+	}
+
+	filesMatching("smartentityoptimizer.mixins.json") {
+		expand "java_version": project.java_version
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	options.release = 25
+	options.release = targetJavaVersion
 	options.encoding = "UTF-8"
 }
 
 java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	if (includeSourcesJar) {
+		withSourcesJar()
+	}
+	sourceCompatibility = JavaVersion.toVersion(targetJavaVersion)
+	targetCompatibility = JavaVersion.toVersion(targetJavaVersion)
 }
 
 jar {

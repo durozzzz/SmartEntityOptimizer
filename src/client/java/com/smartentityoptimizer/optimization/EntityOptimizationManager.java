@@ -352,7 +352,6 @@ public final class EntityOptimizationManager {
 
 		if (plan.hideNameTags) {
 			renderState.nameTag = null;
-			renderState.scoreText = null;
 			renderState.nameTagAttachment = null;
 			simplified = true;
 		}

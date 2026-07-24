@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "smartentityoptimizer",
+	"version": "${version}",
+	"name": "SmartEntityOptimizer",
+	"description": "Aggressive client-side entity render optimization for better FPS in crowded and shader-heavy scenes.",
+	"authors": [
+		"SmartEntityOptimizer Contributors"
+	],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.smartentityoptimizer.SmartEntityOptimizerClient"
+		]
+	},
+	"mixins": [
+		"smartentityoptimizer.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": "*"
+	}
+}
