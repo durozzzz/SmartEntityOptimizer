@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $releaseDirectory = Join-Path $projectRoot "releases"
-$version = "2.3.1"
+$version = "2.4.0"
 
 Set-Location $projectRoot
 New-Item -ItemType Directory -Force -Path $releaseDirectory | Out-Null
@@ -30,14 +30,13 @@ Build-Version "1.21.11" @(
 	"-Pminecraft_version=1.21.11",
 	"-Pfabric_api_version=0.141.5+1.21.11",
 	"-Ploader_version=0.19.3",
-	"-Pmodmenu_version=16.0.1",
+	"-Pmodmenu_version=17.0.1-beta.1",
 	"-Pcloth_config_version=21.11.153",
 	"-Pjava_version=21",
-	"-Ploom_version=1.10.5",
+	"-Ploom_version=1.13.6",
 	"-Pmapping_mode=official",
 	"-Pfabric_api_enabled=false",
-	"-Pmodmenu_enabled=false",
-	"-Pcloth_config_enabled=false",
+	"-Premap_optional_mod_dependencies=true",
 	"-Plegacy_hud_api=true",
 	"-Pinclude_sources_jar=true"
 )

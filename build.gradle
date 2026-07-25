@@ -26,6 +26,7 @@ def targetJavaVersion = project.java_version.toInteger()
 def mappingMode = providers.gradleProperty("mapping_mode").getOrElse("identity")
 def fabricApiEnabled = providers.gradleProperty("fabric_api_enabled").map { it.toBoolean() }.getOrElse(true)
 def fabricApiCompileOnly = providers.gradleProperty("fabric_api_compile_only").map { it.toBoolean() }.getOrElse(false)
+def remapOptionalModDependencies = providers.gradleProperty("remap_optional_mod_dependencies").map { it.toBoolean() }.getOrElse(false)
 def modMenuEnabled = providers.gradleProperty("modmenu_enabled").map { it.toBoolean() }.getOrElse(true)
 def clothConfigEnabled = providers.gradleProperty("cloth_config_enabled").map { it.toBoolean() }.getOrElse(true)
 def legacyHudApi = providers.gradleProperty("legacy_hud_api").map { it.toBoolean() }.getOrElse(false)
@@ -53,6 +54,7 @@ loom {
 
 	if (legacyHudApi) {
 		mixin {
+			useLegacyMixinAp = true
 			defaultRefmapName = "smartentityoptimizer.refmap.json"
 		}
 	}
@@ -77,6 +79,7 @@ if (legacyHudApi) {
 		element.file.toPath().normalize().toString().replace('\\', '/').endsWith("/src/client/java/com/smartentityoptimizer/mixin/LevelRendererMixin.java")
 	}
 	sourceSets.client.java.srcDir("src/legacy12111/java")
+	sourceSets.main.resources.setSrcDirs(["src/legacy12111/resources"])
 }
 
 if (modern262RendererApi) {
@@ -89,9 +92,6 @@ if (modern262RendererApi) {
 if (!modMenuEnabled) {
 	sourceSets.client.java.exclude { element ->
 		element.file.toPath().normalize().toString().replace('\\', '/').endsWith("/src/client/java/com/smartentityoptimizer/compat/ModMenuIntegration.java")
-	}
-	if (legacyHudApi) {
-		sourceSets.main.resources.setSrcDirs(["src/legacy12111/resources"])
 	}
 }
 
@@ -115,10 +115,18 @@ dependencies {
 	}
 
 	if (modMenuEnabled) {
-		compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+		if (remapOptionalModDependencies) {
+			modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+		} else {
+			compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+		}
 	}
 	if (clothConfigEnabled) {
-		compileOnly "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+		if (remapOptionalModDependencies) {
+			modCompileOnly "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+		} else {
+			compileOnly "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+		}
 	}
 }
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.0
+
+- Restored Mod Menu and Cloth Config settings integration for Minecraft 1.21.11.
+- Updated the 1.21.11 build toolchain and retained its crash-safe client mixin refmap.
+
 ## 2.3.1
 
 - Fixed the Minecraft 1.21.11 startup crash by packaging the client mixin refmap required to translate legacy renderer and HUD method names at runtime.

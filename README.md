@@ -34,9 +34,9 @@ It does not perform occlusion culling. If Entity Culling is installed, that mod 
 | --- | --- | --- |
 | 26.1.2 | 25 | Mod Menu and Cloth Config |
 | 26.2 | 25 | Mod Menu and Cloth Config |
-| 1.21.11 | 21 | JSON config and in-game debug overlay |
+| 1.21.11 | 21 | Mod Menu and Cloth Config |
 
-The 1.21.11 build uses version-specific renderer and HUD adapters while retaining the same entity scoring and visual render-plan logic. Its optional settings-screen integrations are omitted for stability because the legacy Mod Menu and Cloth Config artifacts use a different mapping format. The JSON config remains fully supported.
+The 1.21.11 build uses version-specific renderer and HUD adapters while retaining the same entity scoring and visual render-plan logic. Its Mod Menu and Cloth Config dependencies are remapped during the build so the same settings screen remains available.
 
 ## Config
 

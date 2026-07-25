@@ -12,6 +12,9 @@
 	"entrypoints": {
 		"client": [
 			"com.smartentityoptimizer.SmartEntityOptimizerClient"
+		],
+		"modmenu": [
+			"com.smartentityoptimizer.compat.ModMenuIntegration"
 		]
 	},
 	"mixins": [
@@ -22,5 +25,9 @@
 		"minecraft": "${minecraft_version}",
 		"java": ">=${java_version}",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": ">=17.0.1-beta.1",
+		"cloth-config": ">=21.11.153"
 	}
 }
